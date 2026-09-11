@@ -548,7 +548,7 @@ const bgmAudio = document.querySelector('#bgmAudio');
 const bgmToggle = document.querySelector('#bgmToggle');
 const bgmVolume = document.querySelector('#bgmVolume');
 const defaultBgmVolume = 0.45;
-const normalBgmSrc = 'assets/bgm/happy.mp3';
+const normalBgmSrc = 'assets/bgm/don%27t%20hate%20me.mp3';
 const moonlightBgmSrc = 'assets/bgm/radi.mp3';
 const musicNotes = document.querySelector('#musicNotes');
 
