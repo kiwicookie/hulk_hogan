@@ -34,7 +34,7 @@ const adminBestScore = document.querySelector('#adminBestScore');
 const adminBgmStatus = document.querySelector('#adminBgmStatus');
 const adminVisitStatus = document.querySelector('#adminVisitStatus');
 const adminVisitList = document.querySelector('#adminVisitList');
-const adminPasswordValue = '9940618';
+const adminPasswordValue = '19940618';
 const visitorIdKey = 'hulk_page_visitor_id';
 const visitorAnalyticsConfig = {
   supabaseUrl: 'https://sdxubxgrucablahubyue.supabase.co',
@@ -137,7 +137,7 @@ function renderWelldoneDday() {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const targetDate = new Date(2026, 9, 7);
   const daysLeft = Math.ceil((targetDate - today) / 86400000);
-  welldoneDday.textContent = `D-${daysLeft}`;
+  welldoneDday.textContent = daysLeft > 0 ? `D-${daysLeft}` : daysLeft === 0 ? 'D-Day' : `D+${-daysLeft}`;
 }
 
 function renderMoonTracker() {
@@ -440,12 +440,15 @@ function closeAdminModals() {
 
 function handleAdminLogin(event) {
   event.preventDefault();
-  if (isVisitorFunctionMode() || adminPassword.value === adminPasswordValue) {
+  if (adminPassword.value === adminPasswordValue) {
     adminSessionPassword = adminPassword.value;
     openAdminPanel();
     return;
   }
-  adminError.textContent = '비밀번호가 맞지 않아.';
+  adminError.textContent = '비밀번호가 틀렸어. 다시 확인해줘.';
+  adminPassword.classList.remove('shake');
+  void adminPassword.offsetWidth;
+  adminPassword.classList.add('shake');
   adminPassword.select();
 }
 
@@ -1384,6 +1387,7 @@ if (document.readyState === 'loading') {
   attemptBgmAutoplay();
 }
 renderMoonTracker();
+document.querySelectorAll('img:not(.welldone-photo img)').forEach((img) => { img.loading = 'lazy'; img.decoding = 'async'; });
 renderWelldoneDday();
 recordVisit();
 setupAlbum();
