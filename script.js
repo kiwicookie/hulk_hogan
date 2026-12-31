@@ -938,11 +938,15 @@ function spawnSwordBullets(now) {
 
 function updateSwordGame(now) {
   if (!swordState.playing) return;
+  if (!swordState.lastFrame) swordState.lastFrame = now;
+  // 60fps 기준 프레임 단위로 환산해 120Hz 등 고주사율 화면에서도 속도가 같게 유지된다.
+  const delta = Math.min(3, (now - swordState.lastFrame) / 16.67);
+  swordState.lastFrame = now;
   const player = swordState.player;
-  if (keys.has('ArrowLeft') || keys.has('a')) player.x -= player.speed;
-  if (keys.has('ArrowRight') || keys.has('d')) player.x += player.speed;
-  if (keys.has('ArrowUp') || keys.has('w')) player.y -= player.speed;
-  if (keys.has('ArrowDown') || keys.has('s')) player.y += player.speed;
+  if (keys.has('ArrowLeft') || keys.has('a')) player.x -= player.speed * delta;
+  if (keys.has('ArrowRight') || keys.has('d')) player.x += player.speed * delta;
+  if (keys.has('ArrowUp') || keys.has('w')) player.y -= player.speed * delta;
+  if (keys.has('ArrowDown') || keys.has('s')) player.y += player.speed * delta;
   player.x = Math.max(player.r, Math.min(swordCanvas.width - player.r, player.x));
   player.y = Math.max(player.r, Math.min(swordCanvas.height - player.r, player.y));
   swordState.level = 1 + Math.floor(swordState.score / 120);
@@ -951,12 +955,12 @@ function updateSwordGame(now) {
   spawnSwordBullets(now);
   swordState.enemies.forEach((enemy) => {
     const angle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
-    enemy.x += Math.cos(angle) * enemy.speed;
-    enemy.y += Math.sin(angle) * enemy.speed;
+    enemy.x += Math.cos(angle) * enemy.speed * delta;
+    enemy.y += Math.sin(angle) * enemy.speed * delta;
   });
   swordState.bullets.forEach((bullet) => {
-    bullet.x += bullet.vx;
-    bullet.y += bullet.vy;
+    bullet.x += bullet.vx * delta;
+    bullet.y += bullet.vy * delta;
   });
 
   const slashing = now < swordState.slashUntil;
@@ -1009,6 +1013,7 @@ function startSwordGame() {
   swordState.level = 1;
   swordState.lastEnemy = 0;
   swordState.lastBullet = 0;
+  swordState.lastFrame = 0;
   swordState.slashUntil = 0;
   swordState.playing = true;
   swordScoreEl.textContent = swordState.score;
@@ -1027,6 +1032,7 @@ function resetSwordGame() {
   swordState.level = 1;
   swordState.lastEnemy = 0;
   swordState.lastBullet = 0;
+  swordState.lastFrame = 0;
   swordState.slashUntil = 0;
   swordState.playing = false;
   swordScoreEl.textContent = swordState.score;
@@ -1251,12 +1257,15 @@ function spawnHeart(now) {
 function update(now) {
   if (!playing) return;
   if (!lastTick) lastTick = now;
-  if (keys.has('ArrowLeft') || keys.has('a')) basket.x -= basket.speed;
-  if (keys.has('ArrowRight') || keys.has('d')) basket.x += basket.speed;
+  // 60fps 기준 프레임 단위로 환산해 고주사율 화면에서도 속도가 같게 유지된다.
+  const delta = Math.min(3, (now - lastTick) / 16.67);
+  lastTick = now;
+  if (keys.has('ArrowLeft') || keys.has('a')) basket.x -= basket.speed * delta;
+  if (keys.has('ArrowRight') || keys.has('d')) basket.x += basket.speed * delta;
   basket.x = Math.max(0, Math.min(canvas.width - basket.w, basket.x));
 
   spawnHeart(now);
-  hearts.forEach((heart) => heart.y += heart.speed);
+  hearts.forEach((heart) => heart.y += heart.speed * delta);
   hearts = hearts.filter((heart) => {
     const caught = heart.y + heart.size / 2 >= basket.y && heart.x >= basket.x && heart.x <= basket.x + basket.w;
     if (caught) {
