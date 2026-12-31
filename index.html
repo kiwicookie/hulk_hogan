@@ -107,6 +107,7 @@
           <div class="game-hud">
             <span>Score <strong id="score">0</strong></span>
             <span>Time <strong id="timeLeft">30</strong>s</span>
+            <span>Combo <strong id="heartCombo">0</strong></span>
             <button id="startGame" type="button">Start</button>
             <button id="resetGame" type="button">Reset</button>
           </div>
@@ -120,7 +121,7 @@
         </div>
         <div class="tip-panel">
           <h3>조작</h3>
-          <p>키보드 방향키 또는 A/D로 움직이고, 모바일에서는 보드를 터치해서 바구니를 이동해.</p>
+          <p>키보드 방향키 또는 A/D로 움직이고, 모바일에서는 보드를 터치해서 바구니를 이동해. 금색 하트는 50점, 검은 하트는 -20점이니 피해줘. 연속으로 받으면 콤보 보너스가 붙어.</p>
           <p class="best-score">Best <strong id="bestScore">0</strong></p>
         </div>
       </div>
@@ -134,7 +135,7 @@
             <button id="resetSwordGame" type="button">Reset</button>
           </div>
           <canvas id="swordGame" width="720" height="420" aria-label="빠른 검객 탄막 미니게임"></canvas>
-          <p class="mini-game-note">빠른 검객이 되어 적을 베고 탄막을 피해봐. 오래 버틸수록 더 어려워져.</p>
+          <p class="mini-game-note">빠른 검객이 되어 적을 베고 탄막을 피해봐. 베기로 탄막도 지울 수 있고, 레벨업하면 HP가 1 회복돼. 맞은 직후엔 잠깐 무적이야.</p>
           <p class="best-score">Best <strong id="swordBestScore">0</strong></p>
         </article>
         <article class="mini-game-card">
@@ -143,10 +144,34 @@
             <span>Streak <strong id="memoryStreak">0</strong></span>
             <button id="startMemoryGame" type="button">Start</button>
             <button id="resetMemoryGame" type="button">Reset</button>
+            <button id="replayMemoryGame" type="button">다시 보기</button>
           </div>
           <canvas id="memoryGame" width="720" height="420" aria-label="별빛 순서 기억 미니게임"></canvas>
-          <p class="mini-game-note">반짝이는 별의 순서를 기억해서 따라 눌러봐. 성공할수록 점점 길어져.</p>
+          <p class="mini-game-note">반짝이는 별의 순서를 기억해서 따라 눌러봐. 성공할수록 길어지고 빨라져. 라운드마다 한 번은 다시 볼 수 있어.</p>
           <p class="best-score">Best Level <strong id="memoryBestLevel">0</strong></p>
+        </article>
+
+        <article class="mini-game-card">
+          <div class="game-hud">
+            <span>Score <strong id="moleScore">0</strong></span>
+            <span>Time <strong id="moleTime">30</strong>s</span>
+            <button id="startMoleGame" type="button">Start</button>
+            <button id="resetMoleGame" type="button">Reset</button>
+          </div>
+          <div class="mole-grid" id="moleGrid" aria-label="두더지 잡기 미니게임"></div>
+          <p class="mini-game-note">튀어나오는 두더지를 눌러봐. 금색 두더지는 30점, 폭탄은 -15점이야.</p>
+          <p class="best-score">Best <strong id="moleBestScore">0</strong></p>
+        </article>
+        <article class="mini-game-card">
+          <div class="game-hud">
+            <span>Score <strong id="brickScore">0</strong></span>
+            <span>Lives <strong id="brickLives">3</strong></span>
+            <button id="startBrickGame" type="button">Start</button>
+            <button id="resetBrickGame" type="button">Reset</button>
+          </div>
+          <canvas id="brickGame" width="720" height="420" aria-label="벽돌깨기 미니게임"></canvas>
+          <p class="mini-game-note">마우스나 터치로 패들을 움직여 공을 튕기고 벽돌을 전부 깨봐.</p>
+          <p class="best-score">Best <strong id="brickBestScore">0</strong></p>
         </article>
       </div>
     </section>

@@ -581,6 +581,7 @@ let animationId = null;
 let timerId = null;
 let audioCtx = null;
 let rewardShown = false;
+let heartCombo = 0;
 let rewardTimerId = null;
 let bgmStarted = false;
 let petX = Math.min(90, window.innerWidth - 120);
@@ -977,7 +978,11 @@ function updateSwordGame(now) {
   if (keys.has('ArrowDown') || keys.has('s')) player.y += player.speed * delta;
   player.x = Math.max(player.r, Math.min(swordCanvas.width - player.r, player.x));
   player.y = Math.max(player.r, Math.min(swordCanvas.height - player.r, player.y));
-  swordState.level = 1 + Math.floor(swordState.score / 120);
+  const newLevel = 1 + Math.floor(swordState.score / 120);
+  if (newLevel > swordState.level) {
+    swordState.level = newLevel;
+    if (swordState.hp < 5) { swordState.hp += 1; swordHpEl.textContent = swordState.hp; }
+  }
 
   spawnSwordEnemy(now);
   spawnSwordBullets(now);
@@ -1005,6 +1010,8 @@ function updateSwordGame(now) {
       return false;
     }
     if (distance < player.r + enemy.r) {
+      if (now < (swordState.invulnUntil || 0)) return false;
+      swordState.invulnUntil = now + 800;
       swordState.hp -= 1;
       swordHpEl.textContent = swordState.hp;
       return false;
@@ -1013,7 +1020,10 @@ function updateSwordGame(now) {
   });
   swordState.bullets = swordState.bullets.filter((bullet) => {
     const distance = Math.hypot(player.x - bullet.x, player.y - bullet.y);
+    if (slashing && distance < 72) { swordState.score += 2; swordScoreEl.textContent = swordState.score; return false; }
     if (distance < player.r + bullet.r) {
+      if (now < (swordState.invulnUntil || 0)) return false;
+      swordState.invulnUntil = now + 800;
       swordState.hp -= 1;
       swordHpEl.textContent = swordState.hp;
       return false;
@@ -1157,16 +1167,17 @@ function showMemorySequence() {
   memoryState.message = '순서를 잘 기억해봐.';
   drawMemoryGame();
   memoryState.sequence.forEach((padIndex, order) => {
-    memoryState.timers.push(setTimeout(() => flashMemoryPad(padIndex), 520 + order * 650));
+    memoryState.timers.push(setTimeout(() => flashMemoryPad(padIndex), 520 + order * Math.max(380, 650 - memoryState.level * 25)));
   });
   memoryState.timers.push(setTimeout(() => {
     memoryState.showing = false;
     memoryState.message = '이제 같은 순서로 별을 눌러줘.';
     drawMemoryGame();
-  }, 650 + memoryState.sequence.length * 650));
+  }, 650 + memoryState.sequence.length * Math.max(380, 650 - memoryState.level * 25)));
 }
 
 function nextMemoryRound() {
+  memoryState.replayUsed = false;
   memoryState.level += 1;
   memoryState.sequence.push(Math.floor(Math.random() * memoryPads.length));
   memoryLevelEl.textContent = memoryState.level;
@@ -1283,12 +1294,15 @@ function drawGame() {
 function spawnHeart(now) {
   if (now - lastSpawn < 520) return;
   lastSpawn = now;
+  const roll = Math.random();
+  const kind = roll < 0.12 ? 'golden' : roll < 0.2 ? 'bomb' : 'normal';
   hearts.push({
     x: 30 + Math.random() * (canvas.width - 60),
     y: -30,
     size: 22 + Math.random() * 18,
-    speed: 2.3 + Math.random() * 2.4,
-    color: ['#f26f91', '#ff8a6b', '#73d7c4', '#ffd45f'][Math.floor(Math.random() * 4)]
+    speed: (2.3 + Math.random() * 2.4) * (kind === 'golden' ? 1.35 : 1),
+    kind,
+    color: kind === 'golden' ? '#f5b301' : kind === 'bomb' ? '#2c2430' : ['#f26f91', '#ff8a6b', '#73d7c4', '#ffd45f'][Math.floor(Math.random() * 4)]
   });
 }
 
@@ -1307,11 +1321,24 @@ function update(now) {
   hearts = hearts.filter((heart) => {
     const caught = heart.y + heart.size / 2 >= basket.y && heart.x >= basket.x && heart.x <= basket.x + basket.w;
     if (caught) {
-      score += 10;
+      if (heart.kind === 'bomb') {
+        score = Math.max(0, score - 20);
+        heartCombo = 0;
+      } else {
+        heartCombo += 1;
+        score += (heart.kind === 'golden' ? 50 : 10) + Math.min(heartCombo, 10);
+        playCatchSound();
+      }
       scoreEl.textContent = score;
-      playCatchSound();
+      const comboEl = document.querySelector('#heartCombo');
+      if (comboEl) comboEl.textContent = heartCombo;
       if (score >= 500) showReward();
       return false;
+    }
+    if (heart.y >= canvas.height + 40 && heart.kind !== 'bomb' && heartCombo) {
+      heartCombo = 0;
+      const comboEl = document.querySelector('#heartCombo');
+      if (comboEl) comboEl.textContent = 0;
     }
     return heart.y < canvas.height + 40;
   });
@@ -1348,6 +1375,7 @@ function startGame() {
   lastSpawn = 0;
   lastTick = 0;
   rewardShown = false;
+  heartCombo = 0;
   playing = true;
   scoreEl.textContent = score;
   timeEl.textContent = timeLeft;
@@ -1529,5 +1557,131 @@ drawMemoryGame();
       try { await navigator.clipboard.writeText(cheerText.textContent); cheerStatus.textContent = '복사했어!'; }
       catch { cheerStatus.textContent = '복사가 막혔어. 길게 눌러서 복사해줘.'; }
     });
+  }
+})();
+
+
+/* memory replay + mole + brick games */
+(() => {
+  const replayBtn = document.querySelector('#replayMemoryGame');
+  if (replayBtn) replayBtn.addEventListener('click', () => {
+    if (!memoryState.active || memoryState.showing || memoryState.replayUsed) return;
+    memoryState.replayUsed = true;
+    showMemorySequence();
+  });
+
+  const grid = document.querySelector('#moleGrid');
+  if (grid) {
+    const scoreEl2 = document.querySelector('#moleScore');
+    const timeEl2 = document.querySelector('#moleTime');
+    const bestEl2 = document.querySelector('#moleBestScore');
+    let best = Number(localStorage.getItem('hulk_page_mole_best_score') || 0);
+    bestEl2.textContent = best;
+    const holes = Array.from({ length: 9 }, () => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'mole-hole'; b.textContent = '🕳️'; b.setAttribute('aria-label', '두더지 구멍');
+      grid.appendChild(b); return b;
+    });
+    let score = 0, time = 30, playing = false, spawnTimer = null, tickTimer = null, active = null;
+    const clearActive = () => { if (active) { active.el.textContent = '🕳️'; active.el.className = 'mole-hole'; active = null; } };
+    const spawn = () => {
+      clearActive();
+      const el = holes[Math.floor(Math.random() * 9)];
+      const roll = Math.random();
+      const kind = roll < 0.15 ? 'golden' : roll < 0.3 ? 'bomb' : 'mole';
+      el.textContent = kind === 'golden' ? '👑' : kind === 'bomb' ? '💣' : '🐹';
+      el.className = 'mole-hole up' + (kind === 'golden' ? ' golden' : kind === 'bomb' ? ' bomb' : '');
+      active = { el, kind };
+    };
+    const stop = () => { playing = false; clearInterval(spawnTimer); clearInterval(tickTimer); clearActive(); document.querySelector('#startMoleGame').textContent = score ? 'Restart' : 'Start'; };
+    holes.forEach((el) => el.addEventListener('click', () => {
+      if (!playing || !active || active.el !== el) return;
+      score = Math.max(0, score + (active.kind === 'golden' ? 30 : active.kind === 'bomb' ? -15 : 10));
+      scoreEl2.textContent = score;
+      if (score > best) { best = score; localStorage.setItem('hulk_page_mole_best_score', String(best)); bestEl2.textContent = best; }
+      clearActive();
+    }));
+    document.querySelector('#startMoleGame').addEventListener('click', (e) => {
+      stop(); score = 0; time = 30; playing = true;
+      scoreEl2.textContent = 0; timeEl2.textContent = 30; e.currentTarget.textContent = 'Playing';
+      spawn();
+      spawnTimer = setInterval(spawn, 750);
+      tickTimer = setInterval(() => { time -= 1; timeEl2.textContent = time; if (time <= 0) stop(); }, 1000);
+    });
+    document.querySelector('#resetMoleGame').addEventListener('click', () => { score = 0; time = 30; scoreEl2.textContent = 0; timeEl2.textContent = 30; stop(); });
+  }
+
+  const brick = document.querySelector('#brickGame');
+  if (brick) {
+    const bctx = brick.getContext('2d');
+    const scoreEl3 = document.querySelector('#brickScore');
+    const livesEl = document.querySelector('#brickLives');
+    const bestEl3 = document.querySelector('#brickBestScore');
+    let best = Number(localStorage.getItem('hulk_page_brick_best_score') || 0);
+    bestEl3.textContent = best;
+    const W = brick.width, H = brick.height;
+    let paddle, ball, bricks, score, lives, playing = false, raf = null, last = 0;
+    const setup = () => {
+      paddle = { x: W / 2 - 55, y: H - 34, w: 110, h: 14 };
+      ball = { x: W / 2, y: H - 60, vx: 3.4, vy: -3.8, r: 9 };
+      bricks = [];
+      const colors = ['#f26f91', '#ff8a6b', '#ffd45f', '#73d7c4', '#b7a4ff'];
+      for (let row = 0; row < 5; row++) for (let col = 0; col < 8; col++)
+        bricks.push({ x: 36 + col * 82, y: 42 + row * 34, w: 72, h: 24, color: colors[row], alive: true });
+      score = 0; lives = 3;
+      scoreEl3.textContent = 0; livesEl.textContent = 3;
+    };
+    const draw = () => {
+      bctx.clearRect(0, 0, W, H);
+      bctx.fillStyle = '#fff8fb'; bctx.fillRect(0, 0, W, H);
+      bricks.forEach((b) => { if (b.alive) { bctx.fillStyle = b.color; bctx.beginPath(); bctx.roundRect(b.x, b.y, b.w, b.h, 6); bctx.fill(); } });
+      bctx.fillStyle = '#2c2430'; bctx.beginPath(); bctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7); bctx.fill();
+      bctx.fillStyle = '#f26f91'; bctx.beginPath(); bctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); bctx.fill();
+      if (!playing) { bctx.fillStyle = 'rgba(44,36,48,0.72)'; bctx.font = '22px Segoe UI, sans-serif'; bctx.textAlign = 'center'; bctx.fillText('Start를 눌러 벽돌을 깨보세요', W / 2, H / 2 + 60); }
+    };
+    const end = (msg) => {
+      playing = false; cancelAnimationFrame(raf);
+      if (score > best) { best = score; localStorage.setItem('hulk_page_brick_best_score', String(best)); bestEl3.textContent = best; }
+      document.querySelector('#startBrickGame').textContent = 'Restart';
+      draw();
+      bctx.fillStyle = 'rgba(44,36,48,0.8)'; bctx.font = '28px Segoe UI, sans-serif'; bctx.textAlign = 'center';
+      bctx.fillText(msg, W / 2, H / 2 + 60);
+    };
+    const step = (now) => {
+      if (!playing) return;
+      const delta = Math.min(3, last ? (now - last) / 16.67 : 1); last = now;
+      ball.x += ball.vx * delta; ball.y += ball.vy * delta;
+      if (ball.x < ball.r || ball.x > W - ball.r) ball.vx *= -1;
+      if (ball.y < ball.r) ball.vy = Math.abs(ball.vy);
+      if (ball.vy > 0 && ball.y + ball.r >= paddle.y && ball.y < paddle.y + paddle.h && ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+        const offset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+        ball.vx = offset * 4.6; ball.vy = -Math.abs(ball.vy) * 1.01;
+      }
+      for (const b of bricks) {
+        if (b.alive && ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h) {
+          b.alive = false; ball.vy *= -1; score += 10; scoreEl3.textContent = score; break;
+        }
+      }
+      if (bricks.every((b) => !b.alive)) { end(`전부 깼어! ${score}점 🎉`); return; }
+      if (ball.y > H + 20) {
+        lives -= 1; livesEl.textContent = lives;
+        if (lives <= 0) { end(`벽돌 점수 ${score}점!`); return; }
+        ball.x = W / 2; ball.y = H - 60; ball.vx = 3.4; ball.vy = -3.8;
+      }
+      draw();
+      raf = requestAnimationFrame(step);
+    };
+    brick.addEventListener('pointermove', (event) => {
+      const rect = brick.getBoundingClientRect();
+      paddle.x = (event.clientX - rect.left) * (W / rect.width) - paddle.w / 2;
+      paddle.x = Math.max(0, Math.min(W - paddle.w, paddle.x));
+      if (!playing) draw();
+    });
+    document.querySelector('#startBrickGame').addEventListener('click', (e) => {
+      setup(); playing = true; last = 0; e.currentTarget.textContent = 'Playing';
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+    });
+    document.querySelector('#resetBrickGame').addEventListener('click', () => { playing = false; cancelAnimationFrame(raf); setup(); document.querySelector('#startBrickGame').textContent = 'Start'; draw(); });
+    setup(); draw();
   }
 })();

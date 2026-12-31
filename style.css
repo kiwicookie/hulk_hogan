@@ -1689,3 +1689,11 @@ canvas { touch-action: none; }
 .mood-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .mood-row button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; }
 .mood-row button.selected { background: #fda4af; border-color: #fb7185; font-weight: 700; }
+
+
+/* mole game */
+.mole-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; aspect-ratio: 720/420; }
+.mole-hole { border: 0; border-radius: 18px; background: #f3e8d8; font-size: 2.6rem; cursor: pointer; min-height: 84px; }
+.mole-hole.up { background: #fde68a; }
+.mole-hole.golden { background: #fbbf24; }
+.mole-hole.bomb { background: #fecaca; }
