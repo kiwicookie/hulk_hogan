@@ -164,7 +164,7 @@
             <button id="resetMoleGame" type="button">Reset</button>
           </div>
           <div class="mole-grid" id="moleGrid" aria-label="두더지 잡기 미니게임"></div>
-          <p class="mini-game-note">튀어나오는 두더지를 눌러봐. 금색 두더지는 30점, 폭탄은 -15점이야.</p>
+          <p class="mini-game-note">튀어나오는 두더지를 눌러봐. 두더지 20점, 금색 두더지 50점, 폭탄은 -15점이야. 500점을 넘기면 깜짝 선물이 나와!</p>
           <p class="best-score">Best <strong id="moleBestScore">0</strong></p>
         </article>
         <article class="mini-game-card">
@@ -487,6 +487,11 @@
 
   <button class="back-to-top" id="backToTop" type="button" aria-label="맨 위로 이동" hidden>↑ 맨 위로</button>
 
+
+  <div class="mole-reward" id="moleReward" hidden>
+    <img src="assets/ddong.jpg" alt="어린 시절 스키복 사진" />
+    <p>잘했다! 환두더지~!</p>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>

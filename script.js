@@ -1649,7 +1649,7 @@ drawMemoryGame();
       b.type = 'button'; b.className = 'mole-hole'; b.textContent = '🕳️'; b.setAttribute('aria-label', '두더지 구멍');
       grid.appendChild(b); return b;
     });
-    let score = 0, time = 30, playing = false, spawnTimer = null, tickTimer = null, active = null;
+    let score = 0, time = 30, playing = false, spawnTimer = null, tickTimer = null, active = null, moleRewardShown = false;
     const clearActive = () => { if (active) { active.el.textContent = '🕳️'; active.el.className = 'mole-hole'; active = null; } };
     const spawn = () => {
       clearActive();
@@ -1663,16 +1663,17 @@ drawMemoryGame();
     const stop = () => { playing = false; clearInterval(spawnTimer); clearInterval(tickTimer); clearActive(); document.querySelector('#startMoleGame').textContent = score ? 'Restart' : 'Start'; };
     holes.forEach((el) => el.addEventListener('click', () => {
       if (!playing || !active || active.el !== el) return;
-      score = Math.max(0, score + (active.kind === 'golden' ? 30 : active.kind === 'bomb' ? -15 : 10));
+      score = Math.max(0, score + (active.kind === 'golden' ? 50 : active.kind === 'bomb' ? -15 : 20));
+      if (score >= 500 && !moleRewardShown) { moleRewardShown = true; showMoleReward(); }
       scoreEl2.textContent = score;
       if (score > best) { best = score; localStorage.setItem('hulk_page_mole_best_score', String(best)); bestEl2.textContent = best; }
       clearActive();
     }));
     document.querySelector('#startMoleGame').addEventListener('click', (e) => {
-      stop(); score = 0; time = 30; playing = true;
+      stop(); score = 0; time = 30; playing = true; moleRewardShown = false;
       scoreEl2.textContent = 0; timeEl2.textContent = 30; e.currentTarget.textContent = 'Playing';
       spawn();
-      spawnTimer = setInterval(spawn, 750);
+      spawnTimer = setInterval(spawn, 600);
       tickTimer = setInterval(() => { time -= 1; timeEl2.textContent = time; if (time <= 0) stop(); }, 1000);
     });
     document.querySelector('#resetMoleGame').addEventListener('click', () => { score = 0; time = 30; scoreEl2.textContent = 0; timeEl2.textContent = 30; stop(); });
@@ -1846,4 +1847,15 @@ function transformWelldone() {
     pet.classList.remove('transformed');
     if (typeof petSay === 'function') petSay('휴, 멋쟁이 모드 종료!');
   }, 45000);
+}
+
+
+/* mole 500 reward */
+let moleRewardTimer = null;
+function showMoleReward() {
+  const el = document.querySelector('#moleReward');
+  if (!el) return;
+  el.hidden = false;
+  clearTimeout(moleRewardTimer);
+  moleRewardTimer = setTimeout(() => { el.hidden = true; }, 3000);
 }

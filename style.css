@@ -1807,3 +1807,11 @@ img[loading="lazy"] { background: rgba(253, 164, 175, .14); }
   .pet-boy.transformed .pet-character, .pet-boy.transformed::before { animation: none; }
   .pet-boy.transformed .pet-character { transform: scale(1.38); }
 }
+
+
+/* mole 500 reward */
+.mole-reward { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; align-content: center; gap: 14px; background: rgba(44,36,48,.55); padding: 20px; }
+.mole-reward[hidden] { display: none; }
+.mole-reward img { max-width: min(92vw, 560px); max-height: 72vh; border-radius: 18px; border: 6px solid #fff; box-shadow: 0 30px 70px rgba(0,0,0,.45); animation: moleRewardPop .45s cubic-bezier(.2,1.6,.4,1); }
+.mole-reward p { margin: 0; font-size: clamp(28px, 6vw, 44px); font-weight: 800; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
+@keyframes moleRewardPop { from { transform: scale(.7) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
