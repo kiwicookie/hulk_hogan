@@ -1718,3 +1718,14 @@ img, canvas, video { max-width: 100%; }
 .confetti-heart { position: fixed; z-index: 60; pointer-events: none; font-size: 22px; animation: confetti-fall 2.6s ease-in forwards; }
 @keyframes confetti-fall { to { transform: translateY(105vh) rotate(320deg); opacity: 0.15; } }
 @media (prefers-reduced-motion: reduce) { .confetti-heart { animation: none; display: none; } }
+
+
+/* scroll reveal + card hover polish */
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.revealed { opacity: 1; transform: none; }
+.mini-game-card, .fortune-card, .lunch-card, .moon-card, .tip-panel { transition: transform .25s ease, box-shadow .25s ease; }
+.mini-game-card:hover, .fortune-card:hover, .lunch-card:hover, .moon-card:hover { transform: translateY(-4px); box-shadow: 0 22px 54px rgba(94,56,72,.16); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .mini-game-card:hover, .fortune-card:hover, .lunch-card:hover, .moon-card:hover { transform: none; }
+}

@@ -1744,3 +1744,14 @@ drawMemoryGame();
     } catch { if (shareStatus) shareStatus.textContent = '공유가 취소됐어.'; }
   });
 })();
+
+
+/* scroll reveal */
+(() => {
+  const targets = document.querySelectorAll('main section, .mini-game-card, .game-panel, .tip-panel');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  targets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+})();
