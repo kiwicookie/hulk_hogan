@@ -307,6 +307,42 @@
         </div>
       </div>
     </section>
+
+    <section id="more-fun" class="section-shell more-fun">
+      <div class="section-heading">
+        <p class="eyebrow">One more thing</p>
+        <h2>조금 더 놀기</h2>
+        <p>페이지 맨 아래에 작은 기능 세 가지를 더해뒀어. 기록은 이 브라우저에만 저장돼.</p>
+      </div>
+      <div class="more-fun-grid">
+        <article class="mini-game-card">
+          <h3>반응속도 테스트</h3>
+          <p class="mini-game-note">상자가 초록색으로 바뀌면 최대한 빨리 눌러봐.</p>
+          <button id="reactionBox" class="reaction-box" type="button">시작하려면 눌러줘</button>
+          <p class="best-score">Best <strong id="reactionBest">-</strong></p>
+        </article>
+        <article class="mini-game-card">
+          <h3>오늘 기분 체크인</h3>
+          <p class="mini-game-note">오늘 기분을 골라두면 날짜별로 남아 있어.</p>
+          <div class="mood-row" role="group" aria-label="오늘 기분 고르기">
+            <button type="button" data-mood="최고야">😄 최고야</button>
+            <button type="button" data-mood="괜찮아">🙂 괜찮아</button>
+            <button type="button" data-mood="그저 그래">😐 그저 그래</button>
+            <button type="button" data-mood="힘들어">🥲 힘들어</button>
+          </div>
+          <p class="mini-game-note" id="moodStatus" aria-live="polite">아직 오늘 기록이 없어.</p>
+        </article>
+        <article class="mini-game-card">
+          <h3>응원 한마디 뽑기</h3>
+          <p class="mini-game-note" id="cheerText" aria-live="polite">버튼을 누르면 응원 한마디가 나와.</p>
+          <div class="mood-row">
+            <button type="button" id="cheerButton">한마디 뽑기</button>
+            <button type="button" id="cheerCopy">복사하기</button>
+          </div>
+          <p class="mini-game-note" id="cheerStatus" aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer>

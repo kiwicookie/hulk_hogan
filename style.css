@@ -1679,3 +1679,13 @@ canvas { touch-action: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* more-fun widgets */
+.more-fun-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.reaction-box { width: 100%; min-height: 150px; border: 0; border-radius: 18px; background: #fda4af; color: #431407; font: inherit; font-size: 1.1rem; cursor: pointer; }
+.reaction-box.waiting { background: #fbbf24; }
+.reaction-box.ready { background: #34d399; color: #052e22; }
+.mood-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.mood-row button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.mood-row button.selected { background: #fda4af; border-color: #fb7185; font-weight: 700; }

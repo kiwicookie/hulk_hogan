@@ -557,6 +557,13 @@ const bgmAudio = document.querySelector('#bgmAudio');
 const bgmToggle = document.querySelector('#bgmToggle');
 const bgmVolume = document.querySelector('#bgmVolume');
 const defaultBgmVolume = 0.45;
+const bgmVolumeKey = 'hulk_page_bgm_volume';
+const bgmMutedKey = 'hulk_page_bgm_muted';
+let bgmMutedPreference = localStorage.getItem(bgmMutedKey) === 'true';
+const savedBgmVolume = localStorage.getItem(bgmVolumeKey);
+if (savedBgmVolume !== null && Number.isFinite(Number(savedBgmVolume))) {
+  bgmVolume.value = String(Math.min(100, Math.max(0, Math.round(Number(savedBgmVolume)))));
+}
 const normalBgmSrc = 'assets/bgm/don%27t%20hate%20me.mp3';
 const moonlightBgmSrc = 'assets/bgm/radi.mp3';
 const musicNotes = document.querySelector('#musicNotes');
@@ -607,7 +614,9 @@ const petPhrases = [
 ];
 
 bestEl.textContent = bestScore;
-bgmAudio.volume = defaultBgmVolume;
+bgmAudio.volume = Number(bgmVolume.value) / 100;
+bgmAudio.muted = bgmMutedPreference;
+updateBgmButton();
 
 function movePet(x, y) {
   const maxX = window.innerWidth - petBoy.offsetWidth - 8;
@@ -782,6 +791,11 @@ function dropPet(event) {
   else countPetClick();
 }
 
+function saveBgmPreference() {
+  localStorage.setItem(bgmVolumeKey, String(bgmVolume.value));
+  localStorage.setItem(bgmMutedKey, String(bgmMutedPreference));
+}
+
 function updateBgmButton() {
   bgmToggle.textContent = bgmAudio.paused || bgmAudio.muted ? 'BGM 켜기' : 'BGM 끄기';
   bgmToggle.setAttribute('aria-pressed', String(bgmAudio.muted));
@@ -799,32 +813,40 @@ function startBgm() {
 }
 
 function attemptBgmAutoplay() {
-  if (moonlightActive || bgmStarted) return;
+  if (moonlightActive || bgmStarted || bgmMutedPreference) return;
   startBgm();
 }
 
 function toggleBgm() {
   if (bgmAudio.paused) {
     bgmAudio.muted = false;
+    bgmMutedPreference = false;
     if (Number(bgmVolume.value) === 0) bgmVolume.value = String(defaultBgmVolume * 100);
+    saveBgmPreference();
     if (moonlightActive && bgmAudio.getAttribute('src') !== moonlightBgmSrc) bgmAudio.src = moonlightBgmSrc;
     startBgm();
     updateBgmButton();
     return;
   }
   bgmAudio.muted = !bgmAudio.muted;
+  bgmMutedPreference = bgmAudio.muted;
+  saveBgmPreference();
   updateBgmButton();
 }
 
 function updateBgmVolume() {
   bgmAudio.volume = Number(bgmVolume.value) / 100;
-  if (bgmAudio.volume > 0 && bgmAudio.muted) bgmAudio.muted = false;
+  if (bgmAudio.volume > 0 && bgmAudio.muted) {
+    bgmAudio.muted = false;
+    bgmMutedPreference = false;
+  }
+  saveBgmPreference();
   updateBgmButton();
 }
 
 function handleFirstBgmGesture(event) {
   if (event.target instanceof Element && event.target.closest('#bgmToggle')) return;
-  if (moonlightActive) return;
+  if (moonlightActive || bgmMutedPreference) return;
   startBgm();
   window.removeEventListener('pointerdown', handleFirstBgmGesture);
   window.removeEventListener('keydown', handleFirstBgmGesture);
@@ -1452,3 +1474,60 @@ resetBtn.addEventListener('click', resetGame);
 drawGame();
 drawSwordGame();
 drawMemoryGame();
+
+
+/* more-fun widgets */
+(() => {
+  const box = document.querySelector('#reactionBox');
+  const bestEl = document.querySelector('#reactionBest');
+  if (box && bestEl) {
+    let best = Number(localStorage.getItem('hulk_page_reaction_best') || 0);
+    if (best) bestEl.textContent = `${best}ms`;
+    let state = 'idle'; let timer = null; let readyAt = 0;
+    box.addEventListener('click', () => {
+      if (state === 'idle') {
+        state = 'waiting'; box.className = 'reaction-box waiting'; box.textContent = '초록색이 되면 눌러줘...';
+        timer = setTimeout(() => { state = 'ready'; readyAt = performance.now(); box.className = 'reaction-box ready'; box.textContent = '지금!'; }, 900 + Math.random() * 2600);
+      } else if (state === 'waiting') {
+        clearTimeout(timer); state = 'idle'; box.className = 'reaction-box'; box.textContent = '너무 빨랐어! 다시 눌러서 시작해줘.';
+      } else {
+        const ms = Math.round(performance.now() - readyAt);
+        state = 'idle'; box.className = 'reaction-box'; box.textContent = `${ms}ms! 다시 하려면 눌러줘.`;
+        if (!best || ms < best) { best = ms; localStorage.setItem('hulk_page_reaction_best', String(best)); bestEl.textContent = `${best}ms`; }
+      }
+    });
+  }
+  const moodStatus = document.querySelector('#moodStatus');
+  const moodButtons = document.querySelectorAll('[data-mood]');
+  if (moodStatus && moodButtons.length) {
+    const key = 'hulk_page_mood_log_v1';
+    const today = new Date().toISOString().slice(0, 10);
+    let log = {};
+    try { log = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+    const render = () => {
+      moodButtons.forEach((b) => b.classList.toggle('selected', log[today] === b.dataset.mood));
+      const days = Object.keys(log).sort().slice(-7);
+      moodStatus.textContent = log[today]
+        ? `오늘 기분: ${log[today]} · 최근 기록 ${days.map((d) => `${d.slice(5)} ${log[d]}`).join(' / ')}`
+        : '아직 오늘 기록이 없어.';
+    };
+    moodButtons.forEach((b) => b.addEventListener('click', () => { log[today] = b.dataset.mood; localStorage.setItem(key, JSON.stringify(log)); render(); }));
+    render();
+  }
+  const cheerText = document.querySelector('#cheerText');
+  const cheerButton = document.querySelector('#cheerButton');
+  const cheerCopy = document.querySelector('#cheerCopy');
+  const cheerStatus = document.querySelector('#cheerStatus');
+  if (cheerText && cheerButton) {
+    const cheers = ['오늘도 잘 버텼어. 그걸로 충분해.','민지씨 웃는 얼굴이 제일 좋은 풍경이야.','조금 느려도 괜찮아. 방향만 맞으면 돼.','맛있는 거 먹고, 푹 자고, 내일 또 웃자.','힘든 날에도 너는 여전히 반짝여.','잘하고 있어. 진짜로.','오늘의 너에게 박수 한 번 보낼게. 👏','쉬는 것도 실력이야. 잠깐 쉬어가자.'];
+    let last = -1;
+    cheerButton.addEventListener('click', () => {
+      let i; do { i = Math.floor(Math.random() * cheers.length); } while (i === last);
+      last = i; cheerText.textContent = cheers[i]; if (cheerStatus) cheerStatus.textContent = '';
+    });
+    if (cheerCopy) cheerCopy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(cheerText.textContent); cheerStatus.textContent = '복사했어!'; }
+      catch { cheerStatus.textContent = '복사가 막혔어. 길게 눌러서 복사해줘.'; }
+    });
+  }
+})();
