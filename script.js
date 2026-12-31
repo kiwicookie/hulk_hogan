@@ -536,12 +536,18 @@ const swordCanvas = document.querySelector('#swordGame');
 const swordCtx = swordCanvas.getContext('2d');
 const swordScoreEl = document.querySelector('#swordScore');
 const swordHpEl = document.querySelector('#swordHp');
+const swordBestEl = document.querySelector('#swordBestScore');
+let swordBestScore = Number(localStorage.getItem('hulk_page_sword_best_score') || 0);
+if (swordBestEl) swordBestEl.textContent = swordBestScore;
 const startSwordBtn = document.querySelector('#startSwordGame');
 const resetSwordBtn = document.querySelector('#resetSwordGame');
 const memoryCanvas = document.querySelector('#memoryGame');
 const memoryCtx = memoryCanvas.getContext('2d');
 const memoryLevelEl = document.querySelector('#memoryLevel');
 const memoryStreakEl = document.querySelector('#memoryStreak');
+const memoryBestEl = document.querySelector('#memoryBestLevel');
+let memoryBestLevel = Number(localStorage.getItem('hulk_page_memory_best_level') || 0);
+if (memoryBestEl) memoryBestEl.textContent = memoryBestLevel;
 const startMemoryBtn = document.querySelector('#startMemoryGame');
 const resetMemoryBtn = document.querySelector('#resetMemoryGame');
 const rewardPop = document.querySelector('#rewardPop');
@@ -969,6 +975,11 @@ function updateSwordGame(now) {
     if (slashing && distance < 72) {
       swordState.score += 20;
       swordScoreEl.textContent = swordState.score;
+      if (swordState.score > swordBestScore) {
+        swordBestScore = swordState.score;
+        localStorage.setItem('hulk_page_sword_best_score', String(swordBestScore));
+        if (swordBestEl) swordBestEl.textContent = swordBestScore;
+      }
       return false;
     }
     if (distance < player.r + enemy.r) {
@@ -1137,6 +1148,11 @@ function nextMemoryRound() {
   memoryState.level += 1;
   memoryState.sequence.push(Math.floor(Math.random() * memoryPads.length));
   memoryLevelEl.textContent = memoryState.level;
+  if (memoryState.level > memoryBestLevel) {
+    memoryBestLevel = memoryState.level;
+    localStorage.setItem('hulk_page_memory_best_level', String(memoryBestLevel));
+    if (memoryBestEl) memoryBestEl.textContent = memoryBestLevel;
+  }
   showMemorySequence();
 }
 
