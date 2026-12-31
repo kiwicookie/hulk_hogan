@@ -135,9 +135,10 @@ function renderWelldoneDday() {
   if (!welldoneDday) return;
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const targetDate = new Date(2026, 9, 7);
-  const daysLeft = Math.ceil((targetDate - today) / 86400000);
-  welldoneDday.textContent = daysLeft > 0 ? `D-${daysLeft}` : daysLeft === 0 ? 'D-Day' : `D+${-daysLeft}`;
+  let targetDate = new Date(now.getFullYear(), 5, 18); // 생일 6월 18일
+  if (today > targetDate) targetDate = new Date(now.getFullYear() + 1, 5, 18);
+  const daysLeft = Math.round((targetDate - today) / 86400000);
+  welldoneDday.textContent = daysLeft === 0 ? 'D-Day' : `D-${daysLeft}`;
 }
 
 function renderMoonTracker() {
@@ -1706,15 +1707,15 @@ drawMemoryGame();
   if (el) {
     const tick = () => {
       const now = new Date();
-      let target = new Date(now.getFullYear(), 9, 7); // 10월 7일
-      if (now >= new Date(now.getFullYear(), 9, 8)) target = new Date(now.getFullYear() + 1, 9, 7);
+      let target = new Date(now.getFullYear(), 5, 18); // 생일 6월 18일
+      if (now >= new Date(now.getFullYear(), 5, 19)) target = new Date(now.getFullYear() + 1, 5, 18);
       const diff = target - now;
       if (diff <= 0) { el.textContent = '오늘이 민지씨 생일이야! 🎂'; return; }
       const d = Math.floor(diff / 86400000);
       const hh = Math.floor(diff / 3600000) % 24;
       const mm = Math.floor(diff / 60000) % 60;
       const ss = Math.floor(diff / 1000) % 60;
-      el.textContent = `다음 생일(10월 7일)까지 ${d}일 ${hh}시간 ${mm}분 ${ss}초 남았어.`;
+      el.textContent = `다음 생일(6월 18일)까지 ${d}일 ${hh}시간 ${mm}분 ${ss}초 남았어.`;
     };
     tick(); setInterval(tick, 1000);
   }
