@@ -1685,3 +1685,61 @@ drawMemoryGame();
     setup(); draw();
   }
 })();
+
+/* 맨 위로 버튼: 어느 정도 스크롤한 뒤에만 보여준다 */
+(() => {
+  const backToTopButton = document.querySelector('#backToTop');
+  if (!backToTopButton) return;
+  const toggleBackToTop = () => { backToTopButton.hidden = window.scrollY < 600; };
+  window.addEventListener('scroll', toggleBackToTop, { passive: true });
+  toggleBackToTop();
+  backToTopButton.addEventListener('click', () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+})();
+
+
+/* birthday countdown + confetti + share */
+(() => {
+  const el = document.querySelector('#birthdayCountdown');
+  if (el) {
+    const tick = () => {
+      const now = new Date();
+      let target = new Date(now.getFullYear(), 9, 7); // 10월 7일
+      if (now >= new Date(now.getFullYear(), 9, 8)) target = new Date(now.getFullYear() + 1, 9, 7);
+      const diff = target - now;
+      if (diff <= 0) { el.textContent = '오늘이 민지씨 생일이야! 🎂'; return; }
+      const d = Math.floor(diff / 86400000);
+      const hh = Math.floor(diff / 3600000) % 24;
+      const mm = Math.floor(diff / 60000) % 60;
+      const ss = Math.floor(diff / 1000) % 60;
+      el.textContent = `다음 생일(10월 7일)까지 ${d}일 ${hh}시간 ${mm}분 ${ss}초 남았어.`;
+    };
+    tick(); setInterval(tick, 1000);
+  }
+  const confettiBtn = document.querySelector('#confettiButton');
+  if (confettiBtn) confettiBtn.addEventListener('click', () => {
+    const marks = ['💗','💖','✨','🎉','⭐'];
+    for (let i = 0; i < 42; i++) {
+      const s = document.createElement('span');
+      s.className = 'confetti-heart';
+      s.textContent = marks[Math.floor(Math.random() * marks.length)];
+      s.style.left = `${Math.random() * 98}vw`;
+      s.style.top = '-40px';
+      s.style.animationDelay = `${Math.random() * 0.7}s`;
+      s.style.fontSize = `${16 + Math.random() * 22}px`;
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 3800);
+    }
+  });
+  const shareBtn = document.querySelector('#shareButton');
+  const shareStatus = document.querySelector('#shareStatus');
+  if (shareBtn) shareBtn.addEventListener('click', async () => {
+    const url = location.href.split('#')[0];
+    try {
+      if (navigator.share) { await navigator.share({ title: '민지씨 생일 페이지', url }); }
+      else { await navigator.clipboard.writeText(url); if (shareStatus) shareStatus.textContent = '링크를 복사했어!'; }
+    } catch { if (shareStatus) shareStatus.textContent = '공유가 취소됐어.'; }
+  });
+})();

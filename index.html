@@ -128,8 +128,8 @@
 
       <div class="extra-games">
         <article class="mini-game-card">
-          <div class="game-hud">
-            <span>Slash <strong id="swordScore">0</strong></span>
+          <h3 class="game-card-title">빠른 검객</h3>
+          >0</strong></span>
             <span>HP <strong id="swordHp">5</strong></span>
             <button id="startSwordGame" type="button">Start</button>
             <button id="resetSwordGame" type="button">Reset</button>
@@ -139,8 +139,8 @@
           <p class="best-score">Best <strong id="swordBestScore">0</strong></p>
         </article>
         <article class="mini-game-card">
-          <div class="game-hud">
-            <span>Level <strong id="memoryLevel">0</strong></span>
+          <h3 class="game-card-title">별빛 순서 기억</h3>
+          >0</strong></span>
             <span>Streak <strong id="memoryStreak">0</strong></span>
             <button id="startMemoryGame" type="button">Start</button>
             <button id="resetMemoryGame" type="button">Reset</button>
@@ -152,8 +152,8 @@
         </article>
 
         <article class="mini-game-card">
-          <div class="game-hud">
-            <span>Score <strong id="moleScore">0</strong></span>
+          <h3 class="game-card-title">두더지 잡기</h3>
+          >0</strong></span>
             <span>Time <strong id="moleTime">30</strong>s</span>
             <button id="startMoleGame" type="button">Start</button>
             <button id="resetMoleGame" type="button">Reset</button>
@@ -163,8 +163,8 @@
           <p class="best-score">Best <strong id="moleBestScore">0</strong></p>
         </article>
         <article class="mini-game-card">
-          <div class="game-hud">
-            <span>Score <strong id="brickScore">0</strong></span>
+          <h3 class="game-card-title">벽돌깨기</h3>
+          >0</strong></span>
             <span>Lives <strong id="brickLives">3</strong></span>
             <button id="startBrickGame" type="button">Start</button>
             <button id="resetBrickGame" type="button">Reset</button>
@@ -366,6 +366,16 @@
           </div>
           <p class="mini-game-note" id="cheerStatus" aria-live="polite"></p>
         </article>
+
+        <article class="mini-game-card">
+          <h3>다음 생일까지</h3>
+          <p class="mini-game-note" id="birthdayCountdown" aria-live="polite">계산 중...</p>
+          <div class="mood-row">
+            <button type="button" id="confettiButton">축하 폭죽 터뜨리기</button>
+            <button type="button" id="shareButton">페이지 링크 공유</button>
+          </div>
+          <p class="mini-game-note" id="shareStatus" aria-live="polite"></p>
+        </article>
       </div>
     </section>
   </main>
@@ -464,6 +474,8 @@
       <div class="admin-visit-list" id="adminVisitList" aria-live="polite"></div>
     </div>
   </div>
+
+  <button class="back-to-top" id="backToTop" type="button" aria-label="맨 위로 이동" hidden>↑ 맨 위로</button>
 
   <script src="script.js"></script>
 </body>
