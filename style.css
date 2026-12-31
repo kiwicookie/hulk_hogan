@@ -1748,3 +1748,13 @@ img, canvas, video { max-width: 100%; }
   .album-counter { bottom: 12px; }
   .fortune-chip { font-size: 13px; padding: 6px 10px; }
 }
+
+
+/* album marquee pause for keyboard/touch + lazy image fade */
+.album-marquee:focus-within .album-track,
+.album-marquee:active .album-track { animation-play-state: paused; }
+.album-photo:focus-visible img { transform: scale(1.06); }
+img[loading="lazy"] { background: rgba(253, 164, 175, .14); }
+@media (prefers-reduced-motion: reduce) {
+  .album-photo:focus-visible img { transform: none; }
+}
