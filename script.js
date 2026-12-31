@@ -1,6 +1,7 @@
 const bestScoreKey = 'hulk_page_best_score';
 const fortuneButton = document.querySelector('#fortuneButton');
 const fortuneResult = document.querySelector('#fortuneResult');
+const fortuneLucky = document.querySelector('#fortuneLucky');
 const lunchButton = document.querySelector('#lunchButton');
 const lunchResult = document.querySelector('#lunchResult');
 const lunchNote = document.querySelector('#lunchNote');
@@ -19,6 +20,9 @@ const stagePhotoTrack = document.querySelector('.stage-photo-track');
 const albumModal = document.querySelector('#albumModal');
 const albumFullImage = document.querySelector('#albumFullImage');
 const albumClose = document.querySelector('#albumClose');
+const albumPrev = document.querySelector('#albumPrev');
+const albumNext = document.querySelector('#albumNext');
+const albumCounter = document.querySelector('#albumCounter');
 const welldoneDday = document.querySelector('#welldoneDday');
 const adminToggle = document.querySelector('#adminToggle');
 const adminLoginModal = document.querySelector('#adminLoginModal');
@@ -52,8 +56,18 @@ const fortunes = [
   '민지는 오늘 무리하지 않을수록 더 예쁘게 빛나는 날이야.',
   '민지는 오늘 기다리던 소식이나 다정한 말에 마음이 풀릴 수 있어.',
   '민지는 오늘 하고 싶은 일을 하나만 해도 충분히 잘 보낸 하루가 될 거야.',
-  '민지는 오늘 주변 사람에게 따뜻한 인상을 남기는 운세야.'
+  '민지는 오늘 주변 사람에게 따뜻한 인상을 남기는 운세야.',
+  '민지는 오늘 오래 미뤄둔 작은 일 하나가 술술 풀리는 날이야.',
+  '민지는 오늘 사진 한 장, 노래 한 곡에서 뜻밖의 위로를 받을 수 있어.',
+  '민지는 오늘 천천히 걸을수록 좋은 생각이 떠오르는 운세야.',
+  '민지는 오늘 고마운 사람에게 짧은 인사를 건네면 행운이 돌아와.',
+  '민지는 오늘 새로운 취향 하나를 발견하기 좋은 날이야.',
+  '민지는 오늘 달빛처럼 은은하게, 하지만 확실하게 빛나는 날이야.',
+  '민지는 오늘 걱정하던 일이 생각보다 가볍게 지나가는 운세야.',
+  '민지는 오늘 스스로에게 작은 선물을 주면 하루가 완성되는 날이야.'
 ];
+const luckyColors = ['딸기 우유 핑크', '민트 크림', '레몬 버터', '라벤더', '하늘 소다', '복숭아 코랄', '말차 그린', '바닐라 크림'];
+const luckyItems = ['따뜻한 차 한 잔', '좋아하는 노래', '작은 메모지', '달 모양 액세서리', '달콤한 간식', '포근한 담요', '반짝이는 립밤', '손글씨 카드'];
 const lunchMenus = [
   { name: '스파이시 이탈리안', note: '민지의 점심에 매콤한 기분 전환이 필요한 날이야.' },
   { name: '짜장면', note: '민지에게 달콤짭짤한 행복이 착 붙는 메뉴야.' },
@@ -83,9 +97,39 @@ const lunchMenus = [
   { name: '브리오슈 프렌치토스트', note: '폭신하고 달콤해서 민지의 하루에 부드러운 쉼표가 될 거야.' }
 ];
 
+function dailyPick(list, salt, date) {
+  const seedText = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}-${salt}`;
+  let hash = 0;
+  for (let i = 0; i < seedText.length; i += 1) {
+    hash = ((hash * 31) + seedText.charCodeAt(i)) >>> 0;
+  }
+  return list[hash % list.length];
+}
+
 function showFortune() {
-  const randomIndex = Math.floor(Math.random() * fortunes.length);
-  fortuneResult.textContent = fortunes[randomIndex];
+  const today = new Date();
+  const isBirthday = today.getMonth() === 5 && today.getDate() === 18;
+  fortuneResult.textContent = isBirthday
+    ? '오늘은 민지씨 생일! 일 년 중 가장 반짝이는 운세가 민지씨 편이야. 🎂'
+    : dailyPick(fortunes, 'fortune', today);
+  if (fortuneLucky) {
+    const luckyNumber = dailyPick([3, 6, 7, 8, 11, 18, 21, 27], 'number', today);
+    fortuneLucky.innerHTML = '';
+    [
+      ['행운의 색', dailyPick(luckyColors, 'color', today)],
+      ['행운의 아이템', dailyPick(luckyItems, 'item', today)],
+      ['행운의 숫자', String(luckyNumber)]
+    ].forEach(([label, value]) => {
+      const chip = document.createElement('span');
+      chip.className = 'fortune-chip';
+      chip.textContent = `${label} `;
+      const strong = document.createElement('strong');
+      strong.textContent = value;
+      chip.appendChild(strong);
+      fortuneLucky.appendChild(chip);
+    });
+    fortuneLucky.hidden = false;
+  }
 }
 
 function showLunchMenu() {
@@ -180,9 +224,26 @@ function renderMoonTracker() {
   moonDirection.textContent = `${directionFromAzimuth(riseAzimuth)} (${Math.round(riseAzimuth)}°)`;
 }
 
+let albumPhotos = [];
+let albumIndex = 0;
+
+function openAlbumPhoto(index) {
+  if (!albumPhotos.length) return;
+  albumIndex = ((index % albumPhotos.length) + albumPhotos.length) % albumPhotos.length;
+  albumFullImage.src = albumPhotos[albumIndex].dataset.full;
+  albumFullImage.alt = `애니화 앨범 원본 이미지 ${albumIndex + 1}번째`;
+  if (albumCounter) albumCounter.textContent = `${albumIndex + 1} / ${albumPhotos.length}`;
+  albumModal.hidden = false;
+}
+
+function stepAlbumPhoto(delta) {
+  if (albumModal.hidden) return;
+  openAlbumPhoto(albumIndex + delta);
+}
+
 function setupAlbum() {
-  const originals = Array.from(albumTrack.querySelectorAll('.album-photo'));
-  originals.forEach((photo) => {
+  albumPhotos = Array.from(albumTrack.querySelectorAll('.album-photo'));
+  albumPhotos.forEach((photo) => {
     const clone = photo.cloneNode(true);
     clone.setAttribute('aria-hidden', 'true');
     albumTrack.appendChild(clone);
@@ -191,8 +252,8 @@ function setupAlbum() {
   albumTrack.addEventListener('click', (event) => {
     const photo = event.target.closest('.album-photo');
     if (!photo) return;
-    albumFullImage.src = photo.dataset.full;
-    albumModal.hidden = false;
+    const index = albumPhotos.findIndex((original) => original.dataset.full === photo.dataset.full);
+    openAlbumPhoto(index >= 0 ? index : 0);
   });
 }
 
@@ -1476,11 +1537,15 @@ resetSwordBtn.addEventListener('click', resetSwordGame);
 startMemoryBtn.addEventListener('click', startMemoryGame);
 resetMemoryBtn.addEventListener('click', resetMemoryGame);
 albumClose.addEventListener('click', closeAlbumModal);
+if (albumPrev) albumPrev.addEventListener('click', () => stepAlbumPhoto(-1));
+if (albumNext) albumNext.addEventListener('click', () => stepAlbumPhoto(1));
 albumModal.addEventListener('click', (event) => {
   if (event.target === albumModal) closeAlbumModal();
 });
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !albumModal.hidden) closeAlbumModal();
+  if (!albumModal.hidden && event.key === 'ArrowLeft') stepAlbumPhoto(-1);
+  if (!albumModal.hidden && event.key === 'ArrowRight') stepAlbumPhoto(1);
   if (event.key === 'Escape' && (!adminLoginModal.hidden || !adminPanelModal.hidden)) closeAdminModals();
 });
 petBoy.addEventListener('pointerdown', startPetDrag);
