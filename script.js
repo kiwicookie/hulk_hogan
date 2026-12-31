@@ -1469,6 +1469,7 @@ function resetGame() {
 }
 
 window.addEventListener('keydown', (event) => {
+  if ((playing || swordState.playing) && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(event.key)) event.preventDefault();
   keys.add(event.key);
   if (event.code === 'Space' && swordState.playing) {
     event.preventDefault();
