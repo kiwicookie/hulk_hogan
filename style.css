@@ -1729,3 +1729,22 @@ img, canvas, video { max-width: 100%; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .mini-game-card:hover, .fortune-card:hover, .lunch-card:hover, .moon-card:hover { transform: none; }
 }
+
+
+/* daily fortune lucky chips + album modal navigation */
+.fortune-lucky { display: flex; flex-wrap: wrap; gap: 8px; }
+.fortune-lucky[hidden] { display: none; }
+.fortune-chip { display: inline-flex; align-items: center; gap: 2px; padding: 7px 12px; border: 1px solid rgba(242,111,145,.28); border-radius: 999px; background: #fff8fb; color: var(--muted); font-size: 14px; font-weight: 700; }
+.fortune-chip strong { color: #b84f6d; }
+.album-nav { position: fixed; top: 50%; z-index: 91; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); font-size: 30px; line-height: 1; cursor: pointer; transform: translateY(-50%); box-shadow: 0 10px 26px rgba(0,0,0,.24); }
+.album-nav:hover { transform: translateY(-50%) scale(1.06); }
+.album-prev { left: 16px; }
+.album-next { right: 16px; }
+.album-counter { position: fixed; left: 50%; bottom: 18px; z-index: 91; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(44,36,48,.72); color: #fff; font-size: 14px; font-weight: 700; transform: translateX(-50%); }
+@media (max-width: 640px) {
+  .album-nav { width: 40px; height: 40px; font-size: 26px; }
+  .album-prev { left: 8px; }
+  .album-next { right: 8px; }
+  .album-counter { bottom: 12px; }
+  .fortune-chip { font-size: 13px; padding: 6px 10px; }
+}

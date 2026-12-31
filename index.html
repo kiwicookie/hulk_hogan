@@ -181,10 +181,11 @@
         <div class="fortune-copy">
           <p class="eyebrow">Today fortune</p>
           <h2>민지의 오늘 운세</h2>
-          <p>버튼을 누르면 민지를 위한 오늘의 작은 운세가 랜덤으로 나타나.</p>
+          <p>오늘 날짜에 맞춰 정해지는 운세야. 몇 번을 눌러도 오늘은 같은 운세, 내일은 새로운 운세가 기다려.</p>
         </div>
         <div class="fortune-card">
           <p class="fortune-result" id="fortuneResult" aria-live="polite">민지의 오늘 운세가 기다리고 있어.</p>
+          <div class="fortune-lucky" id="fortuneLucky" hidden></div>
           <button class="button primary" id="fortuneButton" type="button">오늘의 운세 보기</button>
         </div>
       </div>
@@ -430,7 +431,10 @@
 
   <div class="album-modal" id="albumModal" hidden>
     <button class="album-close" id="albumClose" type="button" aria-label="원본 이미지 닫기">×</button>
+    <button class="album-nav album-prev" id="albumPrev" type="button" aria-label="이전 사진 보기">‹</button>
     <img id="albumFullImage" src="" alt="애니화 앨범 원본 이미지" />
+    <button class="album-nav album-next" id="albumNext" type="button" aria-label="다음 사진 보기">›</button>
+    <p class="album-counter" id="albumCounter" aria-live="polite"></p>
   </div>
 
   <div class="admin-modal" id="adminLoginModal" hidden>
