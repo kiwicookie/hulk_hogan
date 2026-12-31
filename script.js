@@ -1729,7 +1729,7 @@ drawMemoryGame();
           b.alive = false; ball.vy *= -1; score += 10; scoreEl3.textContent = score; break;
         }
       }
-      if (bricks.every((b) => !b.alive)) { end(`전부 깼어! ${score}점 🎉`); return; }
+      if (bricks.every((b) => !b.alive)) { end(`전부 깼어! ${score}점 🎉`); transformWelldone(); return; }
       if (ball.y > H + 20) {
         lives -= 1; livesEl.textContent = lives;
         if (lives <= 0) { end(`벽돌 점수 ${score}점!`); return; }
@@ -1821,3 +1821,29 @@ drawMemoryGame();
   }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
   targets.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
 })();
+
+
+/* Welldone 3D 멋쟁이 변신 */
+let welldoneTransformTimer = null;
+function transformWelldone() {
+  const pet = document.querySelector('#petBoy');
+  if (!pet) return;
+  pet.classList.add('transformed');
+  if (typeof petSay === 'function') petSay('벽돌깨기 클리어! 멋쟁이 Welldone 등장 😎');
+  const marks = ['✨','⭐','💫','🎩'];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span');
+    s.className = 'confetti-heart';
+    s.textContent = marks[Math.floor(Math.random() * marks.length)];
+    s.style.left = `${Math.random() * 98}vw`;
+    s.style.top = '-40px';
+    s.style.animationDelay = `${Math.random() * 0.7}s`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3800);
+  }
+  clearTimeout(welldoneTransformTimer);
+  welldoneTransformTimer = setTimeout(() => {
+    pet.classList.remove('transformed');
+    if (typeof petSay === 'function') petSay('휴, 멋쟁이 모드 종료!');
+  }, 45000);
+}
